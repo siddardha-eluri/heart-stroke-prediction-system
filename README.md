@@ -1,145 +1,126 @@
 # ❤️ Heart Stroke Prediction System
 
-\<p align="center">
-&#x20; \<img src="[https://img.shields.io/badge/Python-3.11+-blue?style=for-the-badge&logo=python&logoColor=white](https://img.shields.io/badge/Python-3.11+-blue?style=for-the-badge\&logo=python\&logoColor=white)" />
-&#x20; \<img src="[https://img.shields.io/badge/Machine%20Learning-CatBoost-orange?style=for-the-badge](https://img.shields.io/badge/Machine%20Learning-CatBoost-orange?style=for-the-badge)" />
-&#x20; \<img src="[https://img.shields.io/badge/Explainable%20AI-SHAP%20%7C%20LIME-purple?style=for-the-badge](https://img.shields.io/badge/Explainable%20AI-SHAP%20%7C%20LIME-purple?style=for-the-badge)" />
-&#x20; \<img src="[https://img.shields.io/badge/Frontend-HTML%20%7C%20CSS-E34F26?style=for-the-badge&logo=html5&logoColor=white](https://img.shields.io/badge/Frontend-HTML%20%7C%20CSS-E34F26?style=for-the-badge\&logo=html5\&logoColor=white)" />
-&#x20; \<img src="[https://img.shields.io/badge/Backend-FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white](https://img.shields.io/badge/Backend-FastAPI-009688?style=for-the-badge\&logo=fastapi\&logoColor=white)" />
-&#x20; \<img src="[https://img.shields.io/badge/License-MIT-green?style=for-the-badge](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)" />
-\</p>
-
-## 🌐 Live Demo
-
-\<p align="center">   \<a href="[https://strokeprediction-eta.vercel.app/](https://strokeprediction-eta.vercel.app/)">     \<img src="[https://img.shields.io/badge/🚀%20LIVE%20APPLICATION-Visit%20Project-brightgreen?style=for-the-badge](https://img.shields.io/badge/🚀%20LIVE%20APPLICATION-Visit%20Project-brightgreen?style=for-the-badge)" />   \</a> \</p>
-
-**Heart Stroke Prediction System** is a Machine Learning-based application designed to assess an individual's potential heart stroke risk using health-related input parameters. It uses the powerful **CatBoost algorithm** to generate predictions and integrates Explainable AI techniques such as **LIME and SHAP** to interpret the model's decisions.
-
-The system goes beyond simply predicting risk. It identifies the major health factors influencing an individual's prediction and explains how each feature contributes to the final result, providing greater transparency and interpretability.
+![Python](https://img.shields.io/badge/Python-3.11+-blue?style=for-the-badge&logo=python&logoColor=white)
+![Machine Learning](https://img.shields.io/badge/Machine_Learning-CatBoost-orange?style=for-the-badge)
+![Explainable AI](https://img.shields.io/badge/Explainable_AI-SHAP_%7C_LIME-purple?style=for-the-badge)
+![Frontend](https://img.shields.io/badge/Frontend-HTML_%7C_CSS-E34F26?style=for-the-badge&logo=html5&logoColor=white)
+![Backend](https://img.shields.io/badge/Backend-FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
 
 ---
 
+## 🌐 Live Demo
+
+🚀 **[Click Here to Access the Live Application](https://strokeprediction-eta.vercel.app/)**
+
 ## 🌟 Overview
 
-The application combines Machine Learning and Explainable Artificial Intelligence (XAI) to provide an interpretable heart stroke risk assessment.
+**Heart Stroke Prediction System** is a Machine Learning-based application designed to assess an individual's potential heart stroke risk using health-related input parameters.
 
-Unlike traditional prediction systems that provide only a result, this application helps users understand:
+Built using Python, HTML, CSS and the powerful **CatBoost algorithm**, this application predicts potential stroke risk and integrates Explainable AI techniques such as **SHAP and LIME** to interpret the model's predictions.
 
-- Whether the submitted health parameters indicate a potential stroke risk.
-- Which health factors contribute most significantly to the prediction.
-- How individual input features influence the model's output.
-- Why the machine learning model produces a particular prediction.
+Unlike traditional prediction systems that provide only a result, this application identifies the major health factors influencing an individual's prediction and explains how each feature contributes to the final outcome.
 
 ## 🎯 Key Features
 
-- 🧠 **Machine Learning Prediction:** Uses the CatBoost classification algorithm for heart stroke risk assessment.
-
-- 📊 **Risk Assessment:** Evaluates health-related input parameters and generates a prediction.
-
-- 🔍 **SHAP Explainability:** Identifies the most influential features and explains their contribution to model predictions.
-
-- 🎯 **LIME Explainability:** Provides instance-level explanations showing how individual features influence a specific prediction.
-
-- 📈 **Feature Contribution Analysis:** Highlights the factors that positively or negatively influence the predicted outcome.
-
-- 💻 **Interactive User Interface:** Provides a simple and user-friendly interface for entering health information and viewing prediction results.
-
-- ⚡ **Automated Prediction:** Processes user inputs through the trained machine learning model and returns prediction results.
+- 🧠 **Machine Learning Prediction** - CatBoost-based classification for heart stroke risk assessment.
+- ❤️ **Risk Assessment** - Evaluates health-related parameters to estimate potential stroke risk.
+- 🔍 **SHAP Explainability** - Identifies important features and their contributions to predictions.
+- 🎯 **LIME Explainability** - Explains individual predictions by showing the influence of input features.
+- 📊 **Feature Contribution Analysis** - Identifies which health factors contribute most to the predicted risk.
+- 💻 **User-Friendly Interface** - Simple interface for entering health information and viewing results.
+- ⚡ **Automated Prediction** - Processes user inputs and generates prediction results.
 
 ## 🛠️ Technology Stack
 
-| Technology   | Purpose                                    |
-| ------------ | ------------------------------------------ |
-| Python       | Core programming language                  |
-| HTML5        | Frontend structure                         |
-| CSS3         | User interface styling                     |
-| FastAPI      | Backend API development                    |
-| CatBoost     | Machine Learning classification            |
-| SHAP         | Global and individual feature explanations |
-| LIME         | Local prediction interpretability          |
-| Pandas       | Data manipulation and preprocessing        |
-| NumPy        | Numerical computations                     |
-| Scikit-learn | Machine Learning utilities                 |
+| Technology | Purpose |
+|---|---|
+| Python | Core programming language |
+| HTML5 | Frontend development |
+| CSS3 | Interface styling |
+| FastAPI | Backend API |
+| CatBoost | Machine Learning algorithm |
+| SHAP | Feature contribution analysis |
+| LIME | Individual prediction explanations |
+| Pandas | Data processing |
+| NumPy | Numerical operations |
+| Scikit-learn | Machine Learning utilities |
 
 ## 🤖 Machine Learning Algorithm – CatBoost
 
-**CatBoost (Categorical Boosting)** is a gradient boosting algorithm used for classification and regression tasks.
+**CatBoost (Categorical Boosting)** is a gradient boosting algorithm used for classification and regression problems.
 
-In this project, CatBoost is used to analyze health-related parameters and identify patterns associated with heart stroke risk.
+In this project, CatBoost analyzes health-related parameters and identifies patterns associated with potential heart stroke risk.
 
-### Why CatBoost?
+**Why CatBoost?**
 
 - Efficient handling of categorical features.
-- Powerful gradient boosting approach.
-- Effective performance on structured and tabular datasets.
-- Supports classification-based prediction tasks.
-- Provides compatibility with SHAP-based model interpretation.
+- Powerful gradient boosting technique.
+- Effective for structured and tabular datasets.
+- Supports classification-based prediction.
+- Compatible with SHAP-based model interpretation.
 
 ## 🔬 Explainable Artificial Intelligence (XAI)
 
-One of the major highlights of this project is its integration of Explainable AI.
+A major highlight of this project is its integration of Explainable AI, which helps users understand not only the prediction but also the reasons behind it.
 
-The system uses two explanation techniques:
+### 1. 🔍 SHAP – SHapley Additive exPlanations
 
-### 1. SHAP – SHapley Additive exPlanations
+SHAP explains how individual input features contribute to a model's prediction.
 
-SHAP explains the contribution of individual features to the model's prediction.
-
-**Key capabilities:**
-
+**Key functionalities:**
 - Identifies important health-related features.
-- Explains how each feature influences predictions.
-- Provides global feature importance analysis.
+- Explains the influence of each feature.
+- Provides global feature importance.
 - Supports individual prediction explanations.
 
-### 2. LIME – Local Interpretable Model-Agnostic Explanations
+### 2. 🎯 LIME – Local Interpretable Model-Agnostic Explanations
 
-LIME explains individual predictions by approximating the model's behaviour around a specific input instance.
+LIME explains individual predictions by approximating the model's behaviour around a particular input instance.
 
-**Key capabilities:**
-
+**Key functionalities:**
 - Explains why a particular prediction was generated.
-- Highlights important input features for an individual prediction.
-- Shows the direction and contribution of influential features.
-- Makes complex machine learning predictions easier to understand.
+- Highlights influential input features.
+- Shows the contribution of individual features.
+- Makes complex predictions easier to understand.
 
-### 💡 Why use both SHAP and LIME?
+### 💡 SHAP vs LIME
 
-| SHAP                                                | LIME                                                           |
-| --------------------------------------------------- | -------------------------------------------------------------- |
-| Explains feature contributions using Shapley values | Explains predictions using a local interpretable approximation |
-| Supports global and local explanations              | Primarily focuses on individual predictions                    |
-| Helps understand overall model behaviour            | Helps understand a particular prediction                       |
+| SHAP | LIME |
+|---|---|
+| Uses Shapley values to explain feature contributions | Uses local interpretable approximations |
+| Supports global and local explanations | Primarily focuses on individual predictions |
+| Helps understand overall model behaviour | Helps understand specific predictions |
 
-Together, SHAP and LIME improve model transparency and help users understand the factors influencing their predicted risk.
+**Together, SHAP and LIME provide greater transparency and interpretability to the machine learning prediction process.**
 
 ## ⚙️ System Workflow
 
 ```text
-        User Health Information
-                  |
-                  ▼
-          Data Preprocessing
-                  |
-                  ▼
-         Trained CatBoost Model
-                  |
-                  ▼
-          Stroke Risk Prediction
-                  |
-          ┌───────┴────────┐
-          ▼                ▼
-        SHAP              LIME
-          |                |
-          ▼                ▼
-    Feature Importance  Local Explanation
-          |                |
-          └───────┬────────┘
-                  |
-                  ▼
-       Prediction & Explanation
-                  |
-                  ▼
+       User Health Information
+                 |
+                 ▼
+         Data Preprocessing
+                 |
+                 ▼
+        Trained CatBoost Model
+                 |
+                 ▼
+         Stroke Risk Prediction
+                 |
+          ┌──────┴──────┐
+          ▼             ▼
+         SHAP           LIME
+          |             |
+          ▼             ▼
+    Feature Analysis  Local Analysis
+          |             |
+          └──────┬──────┘
+                 |
+                 ▼
+       Prediction Explanation
+                 |
+                 ▼
           Results Dashboard
 ```
 
@@ -162,7 +143,7 @@ heart-stroke-prediction-system/
 └── README.md
 ```
 
-*Note: Update this structure if your actual project contains additional files or folders.*
+*Note: The above is a representative structure. Refer to the actual repository for all project files.*
 
 ## 🚀 Installation and Setup
 
@@ -208,55 +189,49 @@ pip install -r requirements.txt
 
 ### Step 6: Start the Backend
 
-Open a terminal in the main project directory and execute:
+Open the first terminal in the main project directory:
 
 ```powershell
 .\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Backend URL:
+Backend: http://127.0.0.1:8000
 
-`http://127.0.0.1:8000`
-
-API Documentation:
-
-`http://127.0.0.1:8000/docs`
+API Documentation: http://127.0.0.1:8000/docs
 
 ### Step 7: Start the Frontend
 
-Open another terminal in the main project directory and execute:
+Open a second terminal in the main project directory:
 
 ```powershell
 .\.venv\Scripts\python.exe -m http.server 5500 --bind 127.0.0.1 --directory .\frontend
 ```
 
-Open your browser:
+Frontend: http://127.0.0.1:5500
 
-`http://127.0.0.1:5500`
-
-**Note:** Ensure the required trained model files and other runtime assets are available locally before starting the application.
+**Note:** Ensure all required trained model files and runtime assets are available before running the application.
 
 ## 📊 Project Highlights
 
-| Component  | Functionality                                            |
-| ---------- | -------------------------------------------------------- |
-| CatBoost   | Predicts potential heart stroke risk                     |
-| SHAP       | Explains feature importance and prediction contributions |
-| LIME       | Provides individual prediction explanations              |
-| FastAPI    | Handles backend prediction requests                      |
-| HTML & CSS | Provides the user interface                              |
+| Component | Functionality |
+|---|---|
+| CatBoost | Heart stroke risk prediction |
+| SHAP | Feature importance and contribution analysis |
+| LIME | Individual prediction interpretation |
+| FastAPI | Backend API processing |
+| HTML & CSS | Frontend interface |
 
 ## 🔮 Future Enhancements
 
-- Integration of additional machine learning algorithms for model comparison.
-- Enhanced interactive health analytics dashboard.
-- Improved prediction visualization and explanation reports.
-- Additional explainability and model evaluation techniques.
-- Cloud-based deployment and scalability improvements.
+- Integration of additional machine learning algorithms.
+- Advanced health analytics dashboard.
+- Enhanced prediction visualization.
+- Detailed downloadable prediction reports.
+- Improved model evaluation and explainability.
 
 ## ⚠️ Disclaimer
 
-This application is developed for educational and research purposes. Its predictions are based on machine learning models and should not be considered a medical diagnosis or a substitute for professional medical advice.
+This project is developed for educational and research purposes. Its predictions are based on machine learning models and should not be considered a medical diagnosis or a substitute for professional medical advice.
 
 Always consult a qualified healthcare professional for medical evaluation and treatment decisions.
 
@@ -264,16 +239,12 @@ Always consult a qualified healthcare professional for medical evaluation and tr
 
 **Siddardha Eluri**
 
-GitHub: [@siddardha-eluri](https://github.com/siddardha-eluri)
-
-Project Repository: [Heart Stroke Prediction System](https://github.com/siddardha-eluri/heart-stroke-prediction-system)
-
-Live Application: [Try the Project](https://strokeprediction-eta.vercel.app/)
+- GitHub: [siddardha-eluri](https://github.com/siddardha-eluri)
+- Project Repository: [Heart Stroke Prediction System](https://github.com/siddardha-eluri/heart-stroke-prediction-system)
+- Live Application: [Try the Project](https://strokeprediction-eta.vercel.app/)
 
 ---
 
-\<p align="center">
-&#x20; ⭐ If you find this project interesting, consider giving it a star!
-&#x20; \<br>\<br>
-&#x20; \<b>Built with ❤️ using Machine Learning and Explainable AI\</b>
-\</p>
+⭐ If you find this project interesting, consider giving this repository a star!
+
+**Built with ❤️ using Python, Machine Learning and Explainable AI.**
