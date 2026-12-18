@@ -11,7 +11,7 @@
 
 ## 🌐 Live Demo
 
-🚀 **[Click Here to Access the Live Application](https://strokeprediction-eta.vercel.app/)**
+🚀 **[Click Here to Access the Live Application](https://strokeprediction-frontend-4zc4.vercel.app/)**
 
 ## 🌟 Overview
 
@@ -241,7 +241,7 @@ Always consult a qualified healthcare professional for medical evaluation and tr
 
 - GitHub: [siddardha-eluri](https://github.com/siddardha-eluri)
 - Project Repository: [Heart Stroke Prediction System](https://github.com/siddardha-eluri/heart-stroke-prediction-system)
-- Live Application: [Try the Project](https://strokeprediction-eta.vercel.app/)
+- Live Application: [Try the Project](https://strokeprediction-frontend-4zc4.vercel.app/)
 
 ---
 
