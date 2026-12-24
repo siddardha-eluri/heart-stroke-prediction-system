@@ -285,7 +285,9 @@
   </footer>
   <script src="js/prediction.js" defer></script>
   <script>
-  window.API_BASE_URL = "https://stroke-prediction-hhku.onrender.com";
+  window.API_BASE_URL = (window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost")
+    ? "http://127.0.0.1:8000"
+    : "https://stroke-prediction-hhku.onrender.com";
 </script>
 </body>
 </html>

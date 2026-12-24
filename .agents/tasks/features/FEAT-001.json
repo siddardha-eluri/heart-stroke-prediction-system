@@ -1,0 +1,33 @@
+{
+  "id": "FEAT-001",
+  "type": "fix",
+  "description": "Fix all 6 backend bugs identified in PROJECT_AUDIT.md and add the feature-schema endpoint. Bugs: B1 (DEFAULT_MODEL_PATH NameError in health()), B2 (120-synthetic-record LIME background replaced with lime_background.csv loader), B3 (duplicate ModelNotReady and SCHEMA_TO_FEATURE definitions in model_service.py), B4 (start_server.bat hardcoded wrong path), B5 (hardcoded Render URL in prediction.html), B6 (@app.on_event deprecated). Plus: add get_feature_schema() method to ModelService and GET /api/features endpoint.",
+  "status": "completed",
+  "steps": [
+    "Fix backend/app/main.py import line: change 'from .model_service import ModelService, ModelNotReady' to 'from .model_service import ModelService, ModelNotReady, DEFAULT_MODEL_PATH'. This resolves the NameError in health() when model_service is None.",
+    "In backend/app/main.py, replace the entire synthetic-background block inside _startup() (the pd.DataFrame with rng.choice/rng.normal calls, ~20 lines starting with 'import pandas as pd / import numpy as np / rng = np.random.default_rng(42)') with: 'background_df = None; bg_path = Path(__file__).resolve().parent.parent.parent / \"models\" / \"lime_background.csv\"; if bg_path.is_file(): import pandas as pd; background_df = pd.read_csv(str(bg_path))'. Add 'from pathlib import Path' at top of main.py if not already present.",
+    "In backend/app/model_service.py, delete the FIRST occurrence of class ModelNotReady and the FIRST occurrence of SCHEMA_TO_FEATURE (they appear around lines 56-74, before the second definition). Keep only the second occurrence of each. This eliminates the duplicate-definition dead code.",
+    "Rewrite start_server.bat: line 1 '@echo off', line 2 'cd /d \"%~dp0\"', line 3 'echo Starting StrokeGuard backend on http://127.0.0.1:8000', line 4 'echo.', line 5 '\"%~dp0.venv\\Scripts\\python.exe\" -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000', line 6 'echo.', line 7 'echo Backend stopped (exit code %ERRORLEVEL%).'",
+    "In frontend/prediction.html, replace the inline script block at the bottom of <body> (the single line 'window.API_BASE_URL = \"https://stroke-prediction-hhku.onrender.com\";') with the dynamic detection snippet: 'window.API_BASE_URL = (window.location.hostname === \"127.0.0.1\" || window.location.hostname === \"localhost\") ? \"http://127.0.0.1:8000\" : \"https://stroke-prediction-hhku.onrender.com\";'",
+    "Convert the deprecated @app.on_event('startup') in backend/app/main.py to a lifespan context manager. Add 'from contextlib import asynccontextmanager' to imports. Create 'async def lifespan(app: FastAPI):' that runs all startup logic before 'yield'. Change 'app = FastAPI(...)' to include 'lifespan=lifespan'. Remove the old @app.on_event decorator and _startup function.",
+    "Add get_feature_schema() method to ModelService in backend/app/model_service.py. It should return: {'feature_order': list(FEATURE_ORDER), 'cat_features': list(CAT_FEATURE_NAMES), 'cat_feature_indices': list(CAT_FEATURE_INDICES), 'numeric_bounds': dict(NUMERIC_BOUNDS), 'model_path': str(self.model_path)}.",
+    "Add GET /api/features endpoint to backend/app/main.py. If model_service is None, raise HTTPException(503). Otherwise return model_service.get_feature_schema()."
+  ],
+  "acceptance_criteria": [
+    "python -c \"from backend.app.main import app; print('Import OK')\" exits 0 with no NameError",
+    "python -c \"from backend.app.model_service import ModelService, DEFAULT_MODEL_PATH; print('OK')\" exits 0",
+    "Server starts with no deprecation warning about on_event",
+    "GET /api/health returns 200 without NameError when model_service is initialized",
+    "GET /api/features returns JSON with feature_order list of exactly 11 items",
+    "LIME explanation returns available=False gracefully when lime_background.csv is absent (no crash)",
+    "start_server.bat uses %~dp0 and .venv\\Scripts\\python.exe",
+    "prediction.html dynamically sets API_BASE_URL based on window.location.hostname"
+  ],
+  "verification": [
+    "cd d:\\siddu\\OneDrive\\Desktop\\Stroke_Prediction_system\\stroke_prediction && .venv\\Scripts\\python.exe -c \"from backend.app.main import app; print('Import OK')\"",
+    "cd d:\\siddu\\OneDrive\\Desktop\\Stroke_Prediction_system\\stroke_prediction && .venv\\Scripts\\python.exe -c \"from backend.app.model_service import ModelService, DEFAULT_MODEL_PATH; print('ModelService OK')\"",
+    "Start server then: curl http://127.0.0.1:8000/api/features — confirm feature_order has 11 items"
+  ],
+  "blocked_reason": null,
+  "findings": "All 6 bugs fixed and /api/features endpoint added. B1: DEFAULT_MODEL_PATH added to main.py import. B2: synthetic 120-record background replaced with lime_background.csv file loader (graceful None if file absent). B3: duplicate ModelNotReady and SCHEMA_TO_FEATURE definitions removed from model_service.py. B4: start_server.bat rewritten with %~dp0 and .venv\\Scripts\\python.exe. B5: prediction.html now dynamically sets API_BASE_URL based on window.location.hostname. B6: @app.on_event('startup') replaced with lifespan context manager. get_feature_schema() method added to ModelService. /api/features GET endpoint added. Import verification passed: 'from backend.app.main import app' exits 0."
+}

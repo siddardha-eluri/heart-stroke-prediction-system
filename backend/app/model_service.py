@@ -85,20 +85,6 @@ SCHEMA_TO_FEATURE = {
 }
 
 
-
-class ModelNotReady(Exception):
-    """Raised when the model file is missing or cannot be loaded."""
-
-
-# Schema-friendly snake_case -> exact model training feature name.
-# The model was trained with feature names like "Residence_type"; the API
-# schema uses Pythonic snake_case ("residence_type"). Map them so the
-# DataFrame is built with the exact training feature names.
-SCHEMA_TO_FEATURE = {
-    "residence_type": "Residence_type",
-}
-
-
 class ModelService:
     """Wrapper around the loaded CatBoost model."""
 
@@ -209,3 +195,13 @@ class ModelService:
 
     def get_cat_features(self) -> List[str]:
         return list(CAT_FEATURE_NAMES)
+
+    def get_feature_schema(self) -> Dict[str, Any]:
+        """Return the full feature schema for the /api/features endpoint."""
+        return {
+            "feature_order": list(FEATURE_ORDER),
+            "cat_features": list(CAT_FEATURE_NAMES),
+            "cat_feature_indices": list(CAT_FEATURE_INDICES),
+            "numeric_bounds": dict(NUMERIC_BOUNDS),
+            "model_path": str(self.model_path),
+        }

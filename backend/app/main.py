@@ -3,6 +3,7 @@ StrokeGuard FastAPI backend.
 
 Endpoints:
   GET  /api/health    - health check + model status
+  GET  /api/features  - feature schema
   POST /api/predict   - patient risk prediction + SHAP/LIME explanations
 
 The CatBoost model is loaded ONCE at startup (model_service.ModelService).
@@ -13,6 +14,8 @@ No patient data is stored. No authentication. No database.
 """
 
 import logging
+from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Optional
 from datetime import datetime, timezone
 
@@ -25,32 +28,18 @@ from .schemas import (
     HealthResponse,
     ExplanationBlock,
 )
-from .model_service import ModelService, ModelNotReady
+from .model_service import ModelService, ModelNotReady, DEFAULT_MODEL_PATH
 from .explanation_service import ExplanationService
 
 logger = logging.getLogger("strokeguard.api")
-
-app = FastAPI(
-    title="StrokeGuard API",
-    description="Explainable stroke risk prediction research prototype.",
-    version="1.0.0",
-)
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
 
 model_service: Optional[ModelService] = None
 explanation_service: Optional[ExplanationService] = None
 MODEL_NAME = "CatBoost Classifier"
 
 
-@app.on_event("startup")
-def _startup() -> None:
+@asynccontextmanager
+async def lifespan(app: FastAPI):
     """Load model and prepare explanation service once at startup."""
     global model_service, explanation_service
     logging.basicConfig(level=logging.INFO)
@@ -62,40 +51,40 @@ def _startup() -> None:
         logger.warning("Model not ready at startup. See /api/health.")
 
     background_df = None
-    if model_service.is_ready():
+    bg_path = Path(__file__).resolve().parent.parent.parent / "models" / "lime_background.csv"
+    if bg_path.is_file():
         import pandas as pd
-        import numpy as np
-
-        rng = np.random.default_rng(42)
-        n_bg = 120
-        background_df = pd.DataFrame({
-            "gender": rng.choice(["Male", "Female", "Other"], n_bg),
-            "age": rng.normal(50, 18, n_bg).clip(1, 100),
-            "hypertension": rng.choice([0, 1], n_bg),
-            "heart_disease": rng.choice([0, 1], n_bg),
-            "ever_married": rng.choice(["Yes", "No"], n_bg),
-            "work_type": rng.choice(
-                ["Private", "Self-employed", "Govt_job", "Children", "Never_worked"], n_bg
-            ),
-            "Residence_type": rng.choice(["Urban", "Rural"], n_bg),
-            "avg_glucose_level": rng.normal(90, 30, n_bg).clip(50, 300),
-            "bmi": rng.normal(28, 7, n_bg).clip(12, 60),
-            "bmi_missing": rng.choice([0, 1], n_bg),
-            "smoking_status": rng.choice(
-                ["formerly smoked", "never smoked", "smokes", "Unknown"], n_bg
-            ),
-        })
+        background_df = pd.read_csv(str(bg_path))
 
     explanation_service = ExplanationService(
         model=model_service.model if model_service.is_ready() else None,
         background_data=background_df,
     )
 
+    yield
+    # Shutdown logic (none needed currently)
+
+
+app = FastAPI(
+    title="StrokeGuard API",
+    description="Explainable stroke risk prediction research prototype.",
+    version="1.0.0",
+    lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 
 @app.get("/api/health", response_model=HealthResponse)
 def health() -> HealthResponse:
     if model_service is not None:
-        model_path = str(model_service.model_path)  # Path -> str for the JSON response
+        model_path = str(model_service.model_path)
     else:
         model_path = str(DEFAULT_MODEL_PATH)
     return HealthResponse(
@@ -104,6 +93,13 @@ def health() -> HealthResponse:
         model_path=model_path,
         model_name=MODEL_NAME,
     )
+
+
+@app.get("/api/features")
+def get_features():
+    if model_service is None:
+        raise HTTPException(status_code=503, detail="Model service not initialised.")
+    return model_service.get_feature_schema()
 
 
 @app.post("/api/predict", response_model=PredictionResponse)
