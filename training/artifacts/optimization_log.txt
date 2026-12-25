@@ -1,0 +1,21 @@
+Optuna CatBoost Hyperparameter Optimization Log
+============================================================
+Objective: maximize average_precision_score (PR-AUC)
+CV: 5-fold StratifiedKFold (training split only)
+Trials: 100
+Sampler seed: 42
+
+Trial   0: value=0.100139 params={'iterations': 437, 'learning_rate': 0.20218499516556748, 'depth': 9, 'l2_leaf_reg': 6.387926357773329, 'bagging_temperature': 0.15601864044243652, 'random_strength': 1.5599452033620265, 'border_count': 45}
+Trial   1: value=0.136683 params={'iterations': 880, 'learning_rate': 0.012306931514988042, 'depth': 8, 'l2_leaf_reg': 1.185260448662222, 'bagging_temperature': 0.9699098521619943, 'random_strength': 8.324426408004218, 'border_count': 79}
+Trial   2: value=0.162059 params={'iterations': 263, 'learning_rate': 0.00043422989482861367, 'depth': 6, 'l2_leaf_reg': 5.72280788469014, 'bagging_temperature': 0.43194501864211576, 'random_strength': 2.9122914019804194, 'border_count': 169}
+Trial   3: value=0.159940 params={'iterations': 225, 'learning_rate': 0.0010371041375055886, 'depth': 6, 'l2_leaf_reg': 5.104629857953324, 'bagging_temperature': 0.7851759613930136, 'random_strength': 1.9967378215835974, 'border_count': 147}
+Trial   4: value=0.159280 params={'iterations': 633, 'learning_rate': 0.0001450486587761426, 'depth': 8, 'l2_leaf_reg': 2.5347171131856236, 'bagging_temperature': 0.06505159298527952, 'random_strength': 9.488855372533333, 'border_count': 248}
+Trial   5: value=0.171647 params={'iterations': 828, 'learning_rate': 0.0011459852062471547, 'depth': 4, 'l2_leaf_reg': 7.158097238609412, 'bagging_temperature': 0.4401524937396013, 'random_strength': 1.2203823484477883, 'border_count': 142}
+Trial   6: value=0.171545 params={'iterations': 130, 'learning_rate': 0.14515008597840265, 'depth': 5, 'l2_leaf_reg': 6.962700559185838, 'bagging_temperature': 0.31171107608941095, 'random_strength': 5.200680211778108, 'border_count': 154}
+Trial   7: value=0.099114 params={'iterations': 266, 'learning_rate': 0.23515992740571925, 'depth': 9, 'l2_leaf_reg': 9.455490474077703, 'bagging_temperature': 0.8948273504276488, 'random_strength': 5.978999788110851, 'border_count': 238}
+Trial   8: value=0.178232 params={'iterations': 179, 'learning_rate': 0.0004802376182711903, 'depth': 4, 'l2_leaf_reg': 3.927972976869379, 'bagging_temperature': 0.388677289689482, 'random_strength': 2.713490317738959, 'border_count': 217}
+Trial   9: value=0.167485 params={'iterations': 421, 'learning_rate': 0.0009480764410116976, 'depth': 7, 'l2_leaf_reg': 2.2683180247728636, 'bagging_temperature': 0.8021969807540397, 'random_strength': 0.7455064367977082, 'border_count': 253}
+Trial  10: value=0.151985 params={'iterations': 562, 'learning_rate': 0.008617902308420885, 'depth': 4, 'l2_leaf_reg': 4.121658022659597, 'bagging_temperature': 0.6400885024675564, 'random_strength': 3.8029296025181085, 'border_count': 195}
+Trial  11: value=0.158724 params={'iterations': 977, 'learning_rate': 0.003365491124877946, 'depth': 4, 'l2_leaf_reg': 8.47606277820543, 'bagging_temperature': 0.4794902017223087, 'random_strength': 0.1873849716551037, 'border_count': 106}
+Trial  12: value=0.166840 params={'iterations': 752, 'learning_rate': 0.00011892069564222313, 'depth': 4, 'l2_leaf_reg': 7.9063798047052565, 'bagging_temperature': 0.2810707603169019, 'random_strength': 3.5716521934347707, 'border_count': 201}
+Trial  13: value=0.157950 params={'iterations': 756, 'learning_rate': 0.0030390920243778003, 'depth': 5, 'l2_leaf_reg': 4.128700874469246, 'bagging_temperature': 0.58095758243355, 'random_strength': 2.337227390632182, 'border_count': 108}

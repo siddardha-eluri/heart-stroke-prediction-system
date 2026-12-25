@@ -1,0 +1,3 @@
+model_service OK: D:\siddu\OneDrive\Desktop\Stroke_Prediction_system\stroke_prediction\models\strokeguard_catboost.cbm
+main OK
+schemas OK fields: ['prediction', 'prediction_label', 'probability', 'model_name', 'timestamp', 'shap_explanation', 'lime_explanation', 'patient_summary']

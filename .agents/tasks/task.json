@@ -1,0 +1,7 @@
+{
+  "task_id": "task-strokeguard-phases-2-9",
+  "task_description": "Repair the StrokeGuard FastAPI/CatBoost project: fix 6 backend bugs, create 10 training pipeline scripts, create 3 JSON model artifact stubs, update model_service/schemas/main to load artifacts and return model_version + decision_threshold, improve prediction.html and prediction.js, expand test suite to 12 tests, write 5 documentation files.",
+  "status": "pending",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003"],
+  "blocked_reason": null
+}

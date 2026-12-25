@@ -8,3 +8,13 @@ pandas==2.3.3
 scikit-learn==1.7.2
 plotly==7.1.0
 python-multipart==0.0.9
+
+# Training pipeline dependencies
+numpy
+matplotlib
+seaborn
+scipy
+joblib
+xgboost
+optuna
+imbalanced-learn

@@ -1,0 +1,35 @@
+{
+  "feature_order": [
+    "gender",
+    "age",
+    "hypertension",
+    "heart_disease",
+    "ever_married",
+    "work_type",
+    "Residence_type",
+    "avg_glucose_level",
+    "bmi",
+    "bmi_missing",
+    "smoking_status"
+  ],
+  "cat_features": [
+    "gender",
+    "ever_married",
+    "work_type",
+    "Residence_type",
+    "smoking_status"
+  ],
+  "cat_feature_indices": [0, 4, 5, 6, 10],
+  "allowed_values": {
+    "gender": ["Female", "Male", "Other"],
+    "ever_married": ["No", "Yes"],
+    "work_type": ["Children", "Govt_job", "Never_worked", "Private", "Self-employed"],
+    "Residence_type": ["Rural", "Urban"],
+    "smoking_status": ["Unknown", "formerly smoked", "never smoked", "smokes"]
+  },
+  "numeric_bounds": {
+    "age": [1, 120],
+    "avg_glucose_level": [0, 500],
+    "bmi": [10, 70]
+  }
+}

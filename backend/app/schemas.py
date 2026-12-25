@@ -150,6 +150,7 @@ class ExplanationBlock(BaseModel):
     message: Optional[str] = None
     contributions: Optional[List[Dict[str, Any]]] = None
     base_value: Optional[float] = None
+    intercept: Optional[float] = None
 
 
 class PredictionResponse(BaseModel):
@@ -168,3 +169,101 @@ class HealthResponse(BaseModel):
     model_loaded: bool
     model_path: str
     model_name: str
+
+
+# ── Model Comparison Schemas ──────────────────────────────────────────────────
+
+class MetricStats(BaseModel):
+    mean: float
+    std: float
+    per_fold: List[float]
+
+
+class CVSummary(BaseModel):
+    accuracy: MetricStats
+    precision: MetricStats
+    recall: MetricStats
+    f1: MetricStats
+    roc_auc: MetricStats
+    pr_auc: MetricStats
+    specificity: MetricStats
+    balanced_accuracy: MetricStats
+    mcc: MetricStats
+    brier_score: MetricStats
+
+
+class TestMetrics(BaseModel):
+    accuracy: float
+    precision: float
+    recall: float
+    f1: float
+    roc_auc: float
+    pr_auc: float
+    specificity: float
+    balanced_accuracy: float
+    mcc: float
+    brier_score: float
+    confusion_matrix: List[List[int]]
+    tp: int
+    tn: int
+    fp: int
+    fn: int
+
+
+class ModelComparisonItem(BaseModel):
+    name: str
+    label: str
+    proposed: bool
+    description: str
+    params: str
+    preprocessing: str
+    test_metrics: TestMetrics
+    cv_summary: CVSummary
+
+
+class BestByMetric(BaseModel):
+    metric: str
+    model: str
+    value: float
+
+
+class CatBoostDiff(BaseModel):
+    model: str
+    metric: str
+    catboost_value: float
+    other_value: float
+    difference: float
+    catboost_better: bool
+
+
+class ComparisonSummaryResponse(BaseModel):
+    n_models: int
+    proposed_model: str
+    best_by_metric: List[BestByMetric]
+    catboost_vs_others: List[CatBoostDiff]
+    results_available: bool
+
+
+class ComparisonListResponse(BaseModel):
+    results_available: bool
+    models: List[ModelComparisonItem]
+
+
+class ConfusionMatrixResponse(BaseModel):
+    model: str
+    confusion_matrix: List[List[int]]
+    tp: int
+    tn: int
+    fp: int
+    fn: int
+
+
+class FigureItem(BaseModel):
+    name: str
+    filename: str
+    url: str
+
+
+class FiguresResponse(BaseModel):
+    figures_available: bool
+    figures: List[FigureItem]

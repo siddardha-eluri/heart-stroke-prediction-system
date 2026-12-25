@@ -1,0 +1,5 @@
+{
+  "threshold": 0.5,
+  "method": "default",
+  "note": "Default 0.5. Update by running training/threshold_optimization.py."
+}

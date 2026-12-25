@@ -27,8 +27,9 @@
 
       <nav>
         <ul class="nav__list" id="nav-list">
-          <li><a href="index.html" class="nav__link">Home</a></li>
+          <li><a href="index.html" class="nav__link" aria-current="page">Home</a></li>
           <li><a href="prediction.html" class="nav__link">Prediction</a></li>
+          <li><a href="comparison.html" class="nav__link">Model Comparison</a></li>
           <li><a href="#about" class="nav__link">About</a></li>
           <li><a href="#methodology" class="nav__link">Methodology</a></li>
           <li class="nav__action"><a href="prediction.html" class="btn btn--primary">Assess Risk</a></li>
@@ -223,9 +224,8 @@
             outcomes (under evaluation).</li>
           </ul>
           <p class="methodology__note">
-            <strong>Implemented:</strong> CatBoost prediction + SHAP.<br />
-            <strong>Under evaluation:</strong> probability calibration and
-            full LIME integration in this build.
+            <strong>Implemented:</strong> CatBoost prediction + SHAP + LIME.<br />
+            <strong>Under evaluation:</strong> probability calibration.
           </p>
         </div>
 

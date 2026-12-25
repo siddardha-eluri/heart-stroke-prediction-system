@@ -1,0 +1,41 @@
+{
+  "id": "FEAT-003",
+  "type": "feat",
+  "description": "Update the backend to load the JSON artifact files created in FEAT-002, extend the API response with model_version and decision_threshold, improve the prediction.html model-info panel and prediction.js LIME rendering, expand test_final_api.py to 12 tests, and write all 5 documentation files. Depends on FEAT-002 artifact stubs (models/model_metadata.json, models/threshold.json) existing. FEAT-003 must run after FEAT-002.",
+  "status": "pending",
+  "steps": [
+    "Update backend/app/model_service.py __init__: after model_path resolution, add: (1) load models/model_metadata.json with json.load() into self.metadata (default {} on FileNotFoundError/JSONDecodeError); (2) load models/threshold.json into self._decision_threshold as float (default 0.5 if missing); (3) attempt joblib.load('models/calibration.pkl') into self.calibrator (default None if FileNotFoundError). Use Path(__file__).resolve().parent.parent.parent / 'models' for the base path so location is CWD-independent. Add 'import json, joblib' imports.",
+    "Add model_version property to ModelService: return self.metadata.get('version', '1.0.0').",
+    "Add decision_threshold property to ModelService: return float(self._decision_threshold).",
+    "Update ModelService.predict() in backend/app/model_service.py: after getting positive_class_probability, add calibration branch: 'if self.calibrator is not None: try: calibrated = float(self.calibrator.predict_proba([[positive_class_probability]])[0][1]); except: calibrated = positive_class_probability; else: calibrated = positive_class_probability'. Apply threshold: 'prediction = 1 if calibrated >= self.decision_threshold else 0'. Update prediction_label to use 'calibrated' probability. Return dict with keys: prediction, prediction_label, probability (use calibrated value), model_version (self.model_version), decision_threshold (self.decision_threshold), input_dataframe.",
+    "Add model_version: str and decision_threshold: float fields to PredictionResponse in backend/app/schemas.py (after the timestamp field). Give sensible defaults: model_version: str = '1.0.0', decision_threshold: float = 0.5.",
+    "Update the PredictionResponse(...) constructor call in backend/app/main.py predict() to include model_version=result['model_version'] and decision_threshold=result['decision_threshold'].",
+    "In frontend/prediction.html add two new .model-info__row divs inside the .model-info div, after the existing Explanations row: row 1 has .model-info__k text 'Decision Threshold' and .model-info__v with id='decision-threshold'; row 2 has .model-info__k text 'Model Version' and .model-info__v with id='model-version'. Both initially show '—'.",
+    "In frontend/js/prediction.js renderPrediction() function, add after the explanationStatusEl block: document.getElementById('decision-threshold').textContent = result.decision_threshold != null ? result.decision_threshold.toFixed(2) : '—'; and document.getElementById('model-version').textContent = result.model_version || '—';",
+    "In frontend/js/prediction.js renderContributions() function, change the barWidth calculation. For LIME contributions (detected by valueKey === 'weight'), compute maxAbsVal from the contributions array first, then use barWidth = maxAbsVal > 0 ? (absVal / maxAbsVal) * 100 : 0. For SHAP (valueKey === 'value'), keep the existing Math.min(absVal * 100, 100) logic.",
+    "In frontend/js/prediction.js renderResult() LIME branch, when !lime.available, append an additional sentence to the unavailable message: 'Run training/explainability.py to generate models/lime_background.csv, then restart the server.'",
+    "Rewrite test_final_api.py with 12 tests using only urllib (no pytest). Tests: (1) health 200 + model_loaded True; (2) predict 200 + prediction in {0,1}; (3) SHAP available + 11 contributions + base_value present; (4) LIME conditional — if models/lime_background.csv exists assert available=True, else assert available=False, never crash; (5) missing BMI bmi=None → patient_summary bmi_missing=1; (6) invalid gender 'Robot' → 422; (7) invalid smoking_status 'cigars' → 422; (8) age=200 → 422; (9) probability in [0.0, 1.0]; (10) decision_threshold key present in response; (11) model_version key present in response; (12) GET /api/features returns feature_order with 11 items. Print PASSED for each test, print ALL 12 PASSED at end.",
+    "Write README.md: project purpose, prerequisites (Python 3.9+, .venv), quick-start (clone → pip install → start_server.bat → open frontend/index.html), API endpoints table, model artifact locations, training pipeline one-liner per script, disclaimer. Keep under 200 lines.",
+    "Write TRAINING_GUIDE.md: prerequisites (place healthcare-dataset-stroke-data.csv in data/raw/), script execution order (data_preprocessing → train_catboost → train_benchmarks → optuna_tuning → leakage_experiment → calibration → threshold_optimization → explainability → external_validation → export_model), artifacts each script produces, how to update the production model after retraining.",
+    "Write API_DOCUMENTATION.md: document GET /api/health (request/response), POST /api/predict (all 10 PatientInput fields with types/constraints, full PredictionResponse schema, example JSON request/response), GET /api/features (response schema). Include error responses (422, 503).",
+    "Write RESEARCH_METHODOLOGY.md: abstract of research title, leakage-safe pipeline description, imbalance experiments A-D, seven-model comparison table, Optuna configuration, calibration approach, threshold selection, SHAP/LIME methodology. Add disclaimer: 'SHAP values quantify feature contributions to this model's predictions and do not establish medical causality.' Cite IEEE Access 2023 base paper.",
+    "Write REPRODUCIBILITY.md: exact reproduction steps, seed specification (random_state=42 / random_seed=42 everywhere), Python version (3.9+), full package versions from requirements.txt, expected output files list, note that strokeguard_catboost.cbm was trained externally and cannot be reproduced without the original Colab notebook."
+  ],
+  "acceptance_criteria": [
+    ".venv\\Scripts\\python.exe -c \"from backend.app.main import app; print('Import OK')\" exits 0",
+    ".venv\\Scripts\\python.exe -c \"from backend.app.model_service import ModelService, DEFAULT_MODEL_PATH; ms = ModelService(); print(ms.model_version, ms.decision_threshold)\" prints '1.0.0 0.5'",
+    "POST /api/predict returns JSON with both 'model_version' and 'decision_threshold' keys",
+    "GET /api/features returns JSON with feature_order containing 11 items",
+    "prediction.html contains id='decision-threshold' and id='model-version' elements",
+    "test_final_api.py runs and reports ALL 12 PASSED (with server running and lime_background.csv absent, test 4 asserts available=False)",
+    "README.md, TRAINING_GUIDE.md, API_DOCUMENTATION.md, RESEARCH_METHODOLOGY.md, REPRODUCIBILITY.md all exist and are non-empty",
+    "RESEARCH_METHODOLOGY.md contains the SHAP causality disclaimer"
+  ],
+  "verification": [
+    "cd d:\\siddu\\OneDrive\\Desktop\\Stroke_Prediction_system\\stroke_prediction && .venv\\Scripts\\python.exe -c \"from backend.app.main import app; print('Import OK')\"",
+    "cd d:\\siddu\\OneDrive\\Desktop\\Stroke_Prediction_system\\stroke_prediction && .venv\\Scripts\\python.exe -c \"from backend.app.model_service import ModelService; ms=ModelService(); print(ms.model_version, ms.decision_threshold)\"",
+    "Start server then run: .venv\\Scripts\\python.exe test_final_api.py — all 12 tests must pass"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

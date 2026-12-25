@@ -1,0 +1,29 @@
+{
+  "project_type": "FastAPI backend + vanilla JS frontend — stroke risk prediction research prototype",
+  "language": "Python 3.x (backend), vanilla JavaScript (frontend)",
+  "build_system": "No build step. pip install from requirements.txt. Start with start_server.bat or run.ps1 (uvicorn). Frontend is served as static files.",
+  "test_framework": "No pytest — tests are plain Python scripts using urllib. Main test file: test_final_api.py. Run: python test_final_api.py (server must be running on port 8000).",
+  "build_command": "pip install -r requirements.txt",
+  "test_command": "python test_final_api.py  # server must be started first with start_server.bat",
+  "verification_instructions": "1. Install deps: .venv\\Scripts\\pip install -r requirements.txt. 2. Start server: .venv\\Scripts\\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000. 3. Run tests: .venv\\Scripts\\python.exe test_final_api.py. 4. Import check (no server needed): .venv\\Scripts\\python.exe -c \"from backend.app.main import app; print('OK')\"",
+  "snapshot_or_generated_files": "models/model_metadata.json, models/feature_schema.json, models/threshold.json — created by FEAT-002/plan steps 20-22. training/artifacts/*.json and *.csv — created by training scripts when dataset is present.",
+  "environment_constraints": "Project root: d:\\siddu\\OneDrive\\Desktop\\Stroke_Prediction_system\\stroke_prediction. Venv: .venv\\Scripts\\python.exe. All absolute paths in scripts must use Path(__file__).resolve() anchoring, not CWD. Never overwrite models/strokeguard_catboost.cbm. Dataset (healthcare-dataset-stroke-data.csv) is not present — place in data/raw/ manually before running training pipeline.",
+  "contribution_requirements": "Do not retrain model per API request. Do not fabricate predictions, metrics, or patient records. Use random seed 42 everywhere. Preserve existing frontend CSS/design. Maintain backward-compatible API contracts — only ADD new response fields (model_version, decision_threshold). Never overwrite strokeguard_catboost.cbm.",
+  "key_patterns": "FastAPI app in backend/app/main.py uses module-level singletons (model_service, explanation_service). ModelService.build_dataframe() maps schema snake_case keys to model training names (residence_type -> Residence_type). PatientInput.bmi_missing derived by model_validator. ExplanationService._init_lime() already accepts None background gracefully. FEATURE_ORDER (11 items) in model_service.py is the authoritative feature list. Training pipeline scripts must all begin with dataset-existence check printing instructions. Lifespan context manager pattern (not deprecated @app.on_event) for startup. CSS class naming: .model-info__row, .model-info__k, .model-info__v, .contrib__row, .contrib__fill--positive/negative.",
+  "relevant_files": [
+    "backend/app/main.py",
+    "backend/app/model_service.py",
+    "backend/app/explanation_service.py",
+    "backend/app/schemas.py",
+    "frontend/prediction.html",
+    "frontend/js/prediction.js",
+    "frontend/index.html",
+    "frontend/css/prediction.css",
+    "frontend/css/style.css",
+    "models/strokeguard_catboost.cbm",
+    "requirements.txt",
+    "test_final_api.py",
+    "start_server.bat"
+  ],
+  "directory_structure": "backend/app/ — FastAPI app (main.py, model_service.py, explanation_service.py, schemas.py). frontend/ — static HTML/CSS/JS (index.html, prediction.html, css/, js/). models/ — model artifacts (only .cbm exists now). training/ — to be created with 10 pipeline scripts. data/raw/ — to be created; dataset CSV goes here. .agents/tasks/ — plan and FEAT artifacts (this directory)."
+}

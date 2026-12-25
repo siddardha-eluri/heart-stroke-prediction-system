@@ -1,0 +1,41 @@
+{
+  "experiment_date": "2026-12-25T06:54:07.483849Z",
+  "random_seed": 42,
+  "n_cv_folds": 5,
+  "train_size": 4087,
+  "test_size": 1022,
+  "feature_order": [
+    "gender",
+    "age",
+    "hypertension",
+    "heart_disease",
+    "ever_married",
+    "work_type",
+    "Residence_type",
+    "avg_glucose_level",
+    "bmi",
+    "bmi_missing",
+    "smoking_status"
+  ],
+  "cat_features": [
+    "gender",
+    "ever_married",
+    "work_type",
+    "Residence_type",
+    "smoking_status"
+  ],
+  "dataset": "healthcare-dataset-stroke-data.csv",
+  "target": "stroke",
+  "split_strategy": "stratified 80/20 (seed 42)",
+  "imbalance_strategy": "class_weight=balanced / auto for tree models",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "models_evaluated": [
+    "CatBoost",
+    "RandomForest",
+    "XGBoost",
+    "LogisticRegression",
+    "KNN",
+    "SVM",
+    "GaussianNB"
+  ]
+}

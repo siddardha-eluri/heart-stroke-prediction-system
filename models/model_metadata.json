@@ -1,0 +1,29 @@
+{
+  "version": "1.0.0",
+  "feature_order": [
+    "gender",
+    "age",
+    "hypertension",
+    "heart_disease",
+    "ever_married",
+    "work_type",
+    "Residence_type",
+    "avg_glucose_level",
+    "bmi",
+    "bmi_missing",
+    "smoking_status"
+  ],
+  "cat_features": [
+    "gender",
+    "ever_married",
+    "work_type",
+    "Residence_type",
+    "smoking_status"
+  ],
+  "training_dataset": "healthcare-dataset-stroke-data.csv",
+  "training_note": "Initial model trained externally in Google Colab",
+  "random_seed": 42,
+  "calibration_method": "none",
+  "threshold": 0.5,
+  "threshold_method": "default"
+}

@@ -1,0 +1,46 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Create the complete training pipeline (training/ directory with 10 scripts), create 3 JSON model artifact stubs in models/, and add missing training dependencies to requirements.txt. FEAT-002 is independent of FEAT-001 for the training scripts, but the model artifact JSON files (steps 20-22) are prerequisites for FEAT-003. All training scripts must include dataset-existence checks. No model retraining happens in this FEAT — the existing strokeguard_catboost.cbm is never touched.",
+  "status": "pending",
+  "steps": [
+    "Create data/raw/.gitkeep (empty file). Create training/__init__.py (empty).",
+    "Create training/data_preprocessing.py: import pathlib, pandas, sklearn. At script entry check if data/raw/healthcare-dataset-stroke-data.csv exists; if not, print 'Dataset missing. Place healthcare-dataset-stroke-data.csv in data/raw/ and re-run.' and sys.exit(0). When present: load CSV, drop 'id' column, add bmi_missing indicator (1 if bmi is NaN else 0), leave bmi as NaN for CatBoost, do stratified 80/20 split with random_state=42, save X_train/X_test/y_train/y_test to data/processed/. Document FEATURE_ORDER and CAT_FEATURE_NAMES as module-level constants matching backend/app/model_service.py exactly.",
+    "Create training/train_catboost.py: load data/processed/ splits, run 5-fold StratifiedKFold (seed 42) on training data only, fit CatBoost with cat_features, compute all 9 metrics per fold (Accuracy, Precision, Recall, F1, ROC-AUC, PR-AUC, Specificity, Balanced Accuracy, MCC) plus confusion matrix, save results to training/artifacts/catboost_cv_results.json.",
+    "Create training/train_benchmarks.py: implement 7 classifiers in sklearn Pipelines. CatBoost native pipeline. Logistic Regression: StandardScaler + OneHotEncoder in ColumnTransformer. Random Forest: OrdinalEncoder for cats. XGBoost: OrdinalEncoder. KNN: StandardScaler + OrdinalEncoder. SVM: StandardScaler + OrdinalEncoder. GaussianNB: OrdinalEncoder. Use same 5-fold StratifiedKFold (seed 42). Report all 9 metrics + CV mean±std. Save to training/artifacts/benchmark_results.json and training/artifacts/benchmark_results.csv.",
+    "Create training/optuna_tuning.py: objective = average_precision_score on StratifiedKFold (training data only, seed 42). Search space: iterations (100-1000), learning_rate (1e-4 to 0.3 log), depth (4-10), l2_leaf_reg (1-10), bagging_temperature (0.0-1.0), random_strength (0.0-10.0), border_count (32-255). 100 trials, seed 42. Never pass test labels to Optuna. Save training/artifacts/best_params.json, training/artifacts/trial_history.csv, training/artifacts/optimization_log.txt.",
+    "Create training/leakage_experiment.py: Experiment A — raw imbalanced CatBoost (5-fold CV). Experiment B — CatBoost with auto class weights. Experiment C (valid) — SMOTENC applied inside each training fold only using imblearn Pipeline. Experiment D (INTENTIONALLY INVALID — print prominent warning, label clearly, never use for model selection) — SMOTENC applied before train/test split. Save all 4 experiments to training/artifacts/leakage_results.json.",
+    "Create training/calibration.py: fit sklearn CalibratedClassifierCV (method='sigmoid') and (method='isotonic') on out-of-fold training predictions. Compute Brier score for each. Plot reliability diagrams, save to training/artifacts/calibration_curve.png. Select method with lower Brier score. Save selected calibrator to models/calibration.pkl using joblib.",
+    "Create training/threshold_optimization.py: load out-of-fold calibrated probabilities (or fallback to uncalibrated). Grid search threshold in np.arange(0.1, 0.9, 0.01). Maximize F2-score (beta=2) on validation predictions. Write models/threshold.json as {\"threshold\": <float>, \"method\": \"f2_maximization\", \"f2_score\": <float>, \"note\": \"Selected on training CV validation folds only\"}.",
+    "Create training/explainability.py: load training data and trained model. Compute SHAP values on training set with shap.Explainer(model). Save global importance bar chart to training/artifacts/shap_global_importance.png. Save beeswarm summary to training/artifacts/shap_summary.png. Compute SHAP dependence plots for top-3 features. Extract stratified 200-row background sample from X_train (preserving class ratio, seed 42). Save to models/lime_background.csv with FEATURE_ORDER column order.",
+    "Create training/external_validation.py: check for data/external/ directory and any CSV inside it. If none found, print instructions and sys.exit(0). If found, load, align columns to FEATURE_ORDER, load production model artifacts, run predictions, report all 9 metrics.",
+    "Create training/export_model.py: load existing model and all produced artifacts (threshold.json, calibration.pkl, lime_background.csv). Write models/model_metadata.json with version, feature_order, cat_features, training_dataset name, random_seed, calibration_method, threshold, package_versions. Write models/feature_schema.json with feature_order, cat_features, cat_feature_indices, allowed_values for each categorical, numeric_bounds. If a newly trained model exists at models/strokeguard_catboost_v2.cbm, note it in metadata but do NOT overwrite strokeguard_catboost.cbm.",
+    "Append to requirements.txt (if not already present): xgboost, optuna, imbalanced-learn, numpy, matplotlib, seaborn, scipy, joblib. Keep existing pinned versions for all runtime deps.",
+    "Create models/model_metadata.json (bootstrap stub before training pipeline runs): {\"version\": \"1.0.0\", \"feature_order\": [\"gender\",\"age\",\"hypertension\",\"heart_disease\",\"ever_married\",\"work_type\",\"Residence_type\",\"avg_glucose_level\",\"bmi\",\"bmi_missing\",\"smoking_status\"], \"cat_features\": [\"gender\",\"ever_married\",\"work_type\",\"Residence_type\",\"smoking_status\"], \"training_dataset\": \"healthcare-dataset-stroke-data.csv\", \"training_note\": \"Initial model trained externally in Google Colab\", \"random_seed\": 42, \"calibration_method\": \"none\", \"threshold\": 0.5, \"threshold_method\": \"default\"}.",
+    "Create models/feature_schema.json (bootstrap stub): {\"feature_order\": [\"gender\",\"age\",\"hypertension\",\"heart_disease\",\"ever_married\",\"work_type\",\"Residence_type\",\"avg_glucose_level\",\"bmi\",\"bmi_missing\",\"smoking_status\"], \"cat_features\": [\"gender\",\"ever_married\",\"work_type\",\"Residence_type\",\"smoking_status\"], \"cat_feature_indices\": [0,4,5,6,10], \"allowed_values\": {\"gender\": [\"Female\",\"Male\",\"Other\"], \"ever_married\": [\"No\",\"Yes\"], \"work_type\": [\"Children\",\"Govt_job\",\"Never_worked\",\"Private\",\"Self-employed\"], \"Residence_type\": [\"Rural\",\"Urban\"], \"smoking_status\": [\"Unknown\",\"formerly smoked\",\"never smoked\",\"smokes\"]}, \"numeric_bounds\": {\"age\": [1,120], \"avg_glucose_level\": [0,500], \"bmi\": [10,70]}}.",
+    "Create models/threshold.json (bootstrap stub): {\"threshold\": 0.5, \"method\": \"default\", \"note\": \"Default 0.5. Update by running training/threshold_optimization.py.\"}."
+  ],
+  "acceptance_criteria": [
+    "python -c \"import training.data_preprocessing\" exits 0 (no ImportError)",
+    "python -c \"import training.train_catboost\" exits 0",
+    "python -c \"import training.train_benchmarks\" exits 0",
+    "python -c \"import training.optuna_tuning\" exits 0",
+    "python -c \"import training.leakage_experiment\" exits 0",
+    "python -c \"import training.calibration\" exits 0",
+    "python -c \"import training.threshold_optimization\" exits 0",
+    "python -c \"import training.explainability\" exits 0",
+    "python -c \"import training.external_validation\" exits 0",
+    "python -c \"import training.export_model\" exits 0",
+    "python -c \"import json; d=json.load(open('models/model_metadata.json')); assert len(d['feature_order'])==11; print('OK')\" passes",
+    "python -c \"import json; d=json.load(open('models/feature_schema.json')); assert len(d['cat_feature_indices'])==5; print('OK')\" passes",
+    "python -c \"import json; d=json.load(open('models/threshold.json')); assert d['threshold']==0.5; print('OK')\" passes",
+    "requirements.txt contains xgboost, optuna, imbalanced-learn, numpy, matplotlib, seaborn, scipy, joblib"
+  ],
+  "verification": [
+    "cd d:\\siddu\\OneDrive\\Desktop\\Stroke_Prediction_system\\stroke_prediction && .venv\\Scripts\\python.exe -c \"import training.data_preprocessing; print('data_preprocessing OK')\"",
+    "cd d:\\siddu\\OneDrive\\Desktop\\Stroke_Prediction_system\\stroke_prediction && .venv\\Scripts\\python.exe -c \"import json; d=json.load(open('models/model_metadata.json')); assert len(d['feature_order'])==11; print('metadata OK')\"",
+    "cd d:\\siddu\\OneDrive\\Desktop\\Stroke_Prediction_system\\stroke_prediction && .venv\\Scripts\\python.exe -c \"import json; d=json.load(open('models/threshold.json')); assert d['threshold']==0.5; print('threshold OK')\""
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

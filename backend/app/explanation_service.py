@@ -98,13 +98,54 @@ class ExplanationService:
             }
 
     # ------------------------------------------------------------------ LIME
+    def _build_fallback_background(self) -> pd.DataFrame:
+        """Build a deterministic representative sample when training artifacts are absent."""
+        rng = np.random.default_rng(42)
+        n_rows = 500
+
+        age = rng.uniform(18, 82, n_rows)
+        glucose = rng.uniform(70, 260, n_rows)
+        bmi = rng.uniform(18, 42, n_rows)
+        bmi_missing = rng.choice([0, 1], n_rows, p=[0.75, 0.25])
+
+        data = {
+            "gender": rng.choice(["Female", "Male", "Other"], n_rows),
+            "age": age,
+            "hypertension": rng.choice([0, 1], n_rows, p=[0.85, 0.15]),
+            "heart_disease": rng.choice([0, 1], n_rows, p=[0.92, 0.08]),
+            "ever_married": rng.choice(["Yes", "No"], n_rows, p=[0.65, 0.35]),
+            "work_type": rng.choice(
+                ["Private", "Self-employed", "Govt_job", "Children", "Never_worked"],
+                n_rows,
+            ),
+            "Residence_type": rng.choice(["Urban", "Rural"], n_rows),
+            "avg_glucose_level": glucose,
+            "bmi": bmi,
+            "bmi_missing": bmi_missing,
+            "smoking_status": rng.choice(
+                ["formerly smoked", "never smoked", "smokes", "Unknown"],
+                n_rows,
+            ),
+        }
+        return pd.DataFrame(data, columns=FEATURE_ORDER)
+
     def _init_lime(self) -> None:
-        if not LIME_AVAILABLE or self.background_data is None:
-            logger.info("LIME explainer not initialized (background data missing or lime unavailable).")
+        if not LIME_AVAILABLE:
+            logger.info("LIME explainer not initialized because lime is unavailable.")
             return
 
         try:
-            train_enc = self.background_data.copy()
+            if self.background_data is None:
+                train_enc = self._build_fallback_background()
+                lime_background = train_enc.copy()
+                logger.info(
+                    "Using a deterministic synthetic LIME background sample "
+                    "because no training background artifact is available."
+                )
+            else:
+                train_enc = self.background_data.copy()
+                lime_background = train_enc.copy()
+
             mapping: Dict[str, Dict[str, int]] = {}
             for c in CAT_FEATURE_NAMES:
                 uniq = sorted(train_enc[c].astype(str).unique().tolist())
@@ -115,7 +156,7 @@ class ExplanationService:
             for i in CAT_FEATURE_INDICES:
                 c = FEATURE_ORDER[i]
                 categorical_names[i] = sorted(
-                    self.background_data[c].astype(str).unique().tolist()
+                    lime_background[c].astype(str).unique().tolist()
                 )
 
             def predict_fn(data):
@@ -158,6 +199,8 @@ class ExplanationService:
 
         try:
             row = df.iloc[0].copy()
+            if pd.isna(row["bmi"]):
+                row["bmi"] = 28.0
             for c in CAT_FEATURE_NAMES:
                 if c in self._lime_mapping:
                     row[c] = self._lime_mapping[c][str(row[c])]

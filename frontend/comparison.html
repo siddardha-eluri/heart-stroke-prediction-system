@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Model Comparison — StrokeGuard</title>
+  <meta name="description" content="Interactive 7-model comparison dashboard for stroke prediction research." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/comparison.css" />
+</head>
+<body>
+
+  <!-- ═══════════ NAV ═══════════ -->
+  <header class="site-header">
+    <div class="header__inner">
+      <a href="index.html" class="brand" aria-label="StrokeGuard home">Stroke<span class="brand--mark">Guard</span></a>
+      <button class="nav__toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav-list">
+        <span></span><span></span><span></span>
+      </button>
+      <nav>
+        <ul class="nav__list" id="nav-list">
+          <li><a href="index.html"       class="nav__link">Home</a></li>
+          <li><a href="prediction.html"  class="nav__link">Prediction</a></li>
+          <li><a href="comparison.html"  class="nav__link" aria-current="page">Model Comparison</a></li>
+          <li><a href="index.html#about" class="nav__link">About</a></li>
+          <li class="nav__action"><a href="prediction.html" class="btn btn--primary">Assess Risk</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ═══════════ PAGE HEADER ═══════════ -->
+  <section class="page-header">
+    <div class="page-header__inner">
+      <p class="page__eyebrow">Research Dashboard</p>
+      <h1 class="page__title">Seven-Algorithm Comparison</h1>
+      <p class="page__lead">
+        Leakage-safe evaluation of CatBoost against six benchmark classifiers on the
+        stroke prediction dataset — 80/20 stratified split, 5-fold CV, real measured metrics.
+      </p>
+    </div>
+  </section>
+
+  <!-- ═══════════ LOADING STATE ═══════════ -->
+  <div class="cmp-loading" id="cmp-loading">
+    <div class="loading__spinner"></div>
+    <p>Loading comparison results…</p>
+  </div>
+
+  <!-- ═══════════ NO-RESULTS BANNER ═══════════ -->
+  <div class="cmp-banner cmp-banner--warn" id="no-results-banner" style="display:none;">
+    <strong>Results not yet generated.</strong>
+    Run <code>python -m training.train_all_models</code> from the project root to train all seven
+    models and populate this dashboard with real metrics.
+  </div>
+
+  <!-- ═══════════ MAIN CONTENT ═══════════ -->
+  <main id="cmp-main" style="display:none;">
+
+    <!-- ── A. SUMMARY CARDS ── -->
+    <section class="cmp-section">
+      <div class="container">
+        <div class="cmp-cards" id="summary-cards"></div>
+      </div>
+    </section>
+
+    <!-- ── B. PERFORMANCE TABLE ── -->
+    <section class="cmp-section cmp-section--alt">
+      <div class="container">
+        <div class="section__head">
+          <p class="section__label">Test-Set Results</p>
+          <h2 class="section__title">Model Performance Table</h2>
+          <p class="section__desc">All metrics evaluated on the held-out 20% test set (1,022 samples, 50 stroke cases).</p>
+        </div>
+        <div class="table-toolbar">
+          <input class="table-search" id="table-search" type="search" placeholder="Filter models…" aria-label="Filter models" />
+          <div class="table-legend">
+            <span class="legend-dot legend-dot--proposed"></span> Proposed model &nbsp;
+            <span class="legend-dot legend-dot--best"></span> Best in metric
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="cmp-table" id="cmp-table">
+            <thead>
+              <tr>
+                <th class="col-model" data-sort="label">Algorithm <span class="sort-icon">↕</span></th>
+                <th data-sort="accuracy">Accuracy <span class="sort-icon">↕</span></th>
+                <th data-sort="precision">Precision <span class="sort-icon">↕</span></th>
+                <th data-sort="recall">Recall <span class="sort-icon">↕</span></th>
+                <th data-sort="f1">F1 <span class="sort-icon">↕</span></th>
+                <th data-sort="roc_auc">ROC-AUC <span class="sort-icon">↕</span></th>
+                <th data-sort="pr_auc">PR-AUC <span class="sort-icon">↕</span></th>
+                <th data-sort="specificity">Specificity <span class="sort-icon">↕</span></th>
+                <th data-sort="balanced_accuracy">Bal. Acc. <span class="sort-icon">↕</span></th>
+                <th data-sort="mcc">MCC <span class="sort-icon">↕</span></th>
+                <th data-sort="brier_score">Brier ↓ <span class="sort-icon">↕</span></th>
+              </tr>
+            </thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── CV TABLE ── -->
+    <section class="cmp-section">
+      <div class="container">
+        <div class="section__head">
+          <p class="section__label">Cross-Validation</p>
+          <h2 class="section__title">5-Fold CV Results (mean ± std)</h2>
+          <p class="section__desc">Evaluated on training data only. Test set was never touched during CV.</p>
+        </div>
+        <div class="table-wrap">
+          <table class="cmp-table" id="cv-table">
+            <thead>
+              <tr>
+                <th class="col-model">Algorithm</th>
+                <th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th>
+                <th>ROC-AUC</th><th>PR-AUC</th><th>Specificity</th>
+                <th>Bal. Acc.</th><th>MCC</th><th>Brier ↓</th>
+              </tr>
+            </thead>
+            <tbody id="cv-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── C. CHARTS ── -->
+    <section class="cmp-section cmp-section--alt">
+      <div class="container">
+        <div class="section__head">
+          <p class="section__label">Interactive Charts</p>
+          <h2 class="section__title">Performance Visualisations</h2>
+        </div>
+        <div class="chart-tabs" id="chart-tabs">
+          <button class="chart-tab active" data-chart="bar-group">Bar Comparison</button>
+          <button class="chart-tab" data-chart="roc">ROC Curves</button>
+          <button class="chart-tab" data-chart="pr">PR Curves</button>
+          <button class="chart-tab" data-chart="cv-chart">CV Comparison</button>
+          <button class="chart-tab" data-chart="dashboard-img">Full Dashboard</button>
+        </div>
+
+        <!-- bar group -->
+        <div class="chart-panel active" id="chart-bar-group">
+          <div class="metric-selector">
+            <label>Metric: <select id="metric-select">
+              <option value="roc_auc">ROC-AUC</option>
+              <option value="pr_auc">PR-AUC</option>
+              <option value="recall">Recall</option>
+              <option value="f1">F1-Score</option>
+              <option value="accuracy">Accuracy</option>
+              <option value="precision">Precision</option>
+              <option value="specificity">Specificity</option>
+              <option value="balanced_accuracy">Balanced Accuracy</option>
+              <option value="mcc">MCC</option>
+              <option value="brier_score">Brier Score ↓</option>
+            </select></label>
+          </div>
+          <div class="chart-container"><canvas id="barChart"></canvas></div>
+        </div>
+
+        <!-- ROC image -->
+        <div class="chart-panel" id="chart-roc">
+          <div class="figure-frame">
+            <img id="roc-img" src="" alt="ROC Curves" class="figure-img" />
+          </div>
+        </div>
+
+        <!-- PR image -->
+        <div class="chart-panel" id="chart-pr">
+          <div class="figure-frame">
+            <img id="pr-img" src="" alt="Precision-Recall Curves" class="figure-img" />
+          </div>
+        </div>
+
+        <!-- CV image -->
+        <div class="chart-panel" id="chart-cv-chart">
+          <div class="figure-frame">
+            <img id="cv-img" src="" alt="CV Comparison" class="figure-img" />
+          </div>
+        </div>
+
+        <!-- dashboard image -->
+        <div class="chart-panel" id="chart-dashboard-img">
+          <div class="figure-frame">
+            <img id="dashboard-img" src="" alt="Full Dashboard" class="figure-img" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── D. MODEL DETAIL ── -->
+    <section class="cmp-section">
+      <div class="container">
+        <div class="section__head">
+          <p class="section__label">Model Detail</p>
+          <h2 class="section__title">Select an Algorithm</h2>
+          <p class="section__desc">Click any model card to view its full metrics, confusion matrix, and configuration.</p>
+        </div>
+        <div class="model-selector" id="model-selector"></div>
+        <div class="detail-panel" id="detail-panel" style="display:none;">
+          <div class="detail-grid">
+            <div class="detail-info">
+              <h3 id="detail-name"></h3>
+              <p id="detail-desc" class="detail-desc"></p>
+              <div class="detail-meta">
+                <div class="detail-meta__row"><span>Parameters</span><span id="detail-params"></span></div>
+                <div class="detail-meta__row"><span>Preprocessing</span><span id="detail-pre"></span></div>
+              </div>
+              <h4>Test-Set Metrics</h4>
+              <div class="metric-grid" id="detail-metrics"></div>
+              <h4>Cross-Validation (mean ± std)</h4>
+              <div class="metric-grid" id="detail-cv"></div>
+            </div>
+            <div class="detail-cm">
+              <h4>Confusion Matrix</h4>
+              <div class="cm-wrap">
+                <canvas id="cmChart" width="260" height="260"></canvas>
+              </div>
+              <div class="cm-legend">
+                <div class="cm-stat"><span>TP</span><strong id="cm-tp">—</strong></div>
+                <div class="cm-stat"><span>TN</span><strong id="cm-tn">—</strong></div>
+                <div class="cm-stat"><span>FP</span><strong id="cm-fp">—</strong></div>
+                <div class="cm-stat"><span>FN</span><strong id="cm-fn">—</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── E. RESEARCH CONCLUSION ── -->
+    <section class="cmp-section cmp-section--alt">
+      <div class="container">
+        <div class="section__head">
+          <p class="section__label">Research Summary</p>
+          <h2 class="section__title">Comparative Analysis</h2>
+        </div>
+        <div class="conclusion-grid" id="conclusion-grid"></div>
+        <div class="conclusion-note">
+          <p>
+            <strong>Methodology note:</strong> All results are from a leakage-safe evaluation.
+            The 80/20 stratified split was fixed with seed 42. Preprocessing was fitted inside
+            each training fold only. The test set was evaluated exactly once per model after
+            training completed. Class imbalance (~4.9% stroke prevalence) was addressed via
+            class-weight balancing for all algorithms. No synthetic oversampling was applied
+            before splitting.
+          </p>
+          <p>
+            <strong>Responsible framing:</strong> These are research metrics on a synthetic
+            dataset generated from published statistics. Results are not validated on real
+            clinical populations and must not be used for medical decisions.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ═══════════ FOOTER ═══════════ -->
+  <footer class="site-footer" style="padding:3rem 0 2rem;">
+    <div class="container">
+      <div class="footer__bottom" style="display:flex;flex-direction:column;gap:0.8rem;text-align:center;">
+        <span>&copy; 2026 StrokeGuard. All rights reserved.</span>
+        <span style="font-size:0.8rem;color:#8a8678;">Research prototype — metrics from real model training.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="js/comparison.js" defer></script>
+  <script>
+    window.API_BASE_URL = window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost'
+      ? 'http://127.0.0.1:8000'
+      : 'https://stroke-prediction-hhku.onrender.com';
+  </script>
+</body>
+</html>
